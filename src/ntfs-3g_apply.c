@@ -335,6 +335,11 @@ ntfs_3g_set_metadata(ntfs_inode *ni, const struct wim_inode *inode,
 	if (!(extract_flags & WIMLIB_EXTRACT_FLAG_NO_ATTRIBUTES)) {
 		u32 attrib = inode->i_attributes;
 
+		/* The root directory of an NTFS volume must always have these
+		 * attributes.  Otherwise, chkdsk reports it as corrupt.  */
+		if (ni->mft_no == FILE_root)
+			attrib |= FILE_ATTRIBUTE_HIDDEN | FILE_ATTRIBUTE_SYSTEM;
+
 		if (ntfs_set_ntfs_attrib(ni, (const char *)&attrib,
 					 sizeof(attrib), 0))
 		{
